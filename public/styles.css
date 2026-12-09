@@ -34,3 +34,80 @@
   align-items: center;
   gap: 10px;
 }
+
+/* PawConnect Rating System */
+
+#reviews {
+  background: #f7f5ef;
+}
+
+.rating-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.rating-stars button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 38px;
+  color: #b5b5b5;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.rating-stars button:hover {
+  color: #d4a017;
+  transform: scale(1.15);
+}
+
+.rating-stars button.active {
+  color: #d4a017;
+}
+
+#averageRating {
+  color: #163D29;
+  font-size: 48px;
+  font-weight: 800;
+  margin-top: 20px;
+}
+
+#totalReviews {
+  color: #657568;
+  font-size: 14px;
+}
+
+#reviewsList {
+  display: grid;
+  gap: 15px;
+  margin-top: 25px;
+  max-height: 450px;
+  overflow-y: auto;
+}
+
+.review-card {
+  background: #ffffff;
+  padding: 20px;
+  border: 1px solid #dce5dc;
+  border-radius: 16px;
+}
+
+.review-card strong {
+  color: #163D29;
+  font-size: 16px;
+}
+
+.review-card .review-stars {
+  color: #d4a017;
+  font-size: 22px;
+  letter-spacing: 3px;
+  margin: 8px 0;
+}
+
+.review-card p {
+  color: #526057;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
