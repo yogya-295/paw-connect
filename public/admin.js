@@ -99,3 +99,101 @@ $('donationUseForm')?.addEventListener('submit', async e => {
     alertText('donationUseFeedback', err.message, true);
   }
 });
+
+// PawConnect Admin Review Management
+
+async function loadAdminReviews() {
+  try {
+    const data = await api('/api/reviews');
+
+    $('adminAverageRating').textContent =
+      data.stats.total
+        ? Number(data.stats.average).toFixed(1) + ' ★'
+        : '—';
+
+    $('adminTotalReviews').textContent = data.stats.total;
+
+    $('adminReviewsBody').innerHTML = data.reviews.length
+      ? data.reviews.map(r => `
+        <tr>
+          <td><strong>${esc(r.name)}</strong></td>
+
+          <td style="color:#d4a017;font-size:18px">
+            ${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}
+          </td>
+
+          <td>${esc(r.feedback || 'No feedback')}</td>
+
+          <td>${esc(r.created_at)}</td>
+
+          <td>
+            <button
+              type="button"
+              data-review-id="${Number(r.id)}"
+              style="background:#fff0f0;color:#b42318;
+              border:1px solid #e8b4b4;padding:8px 14px;
+              border-radius:5px;cursor:pointer;">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="5">No reviews yet.</td></tr>';
+
+    $('adminReviewsBody')
+      .querySelectorAll('button[data-review-id]')
+      .forEach(button => {
+        button.addEventListener('click', async () => {
+
+          if (!confirm('Permanently delete this review?')) {
+            return;
+          }
+
+          button.disabled = true;
+
+          try {
+            await api(
+              `/api/admin/reviews/${button.dataset.reviewId}`,
+              { method: 'DELETE' }
+            );
+
+            await loadAdminReviews();
+
+            alertText(
+              'adminReviewsFeedback',
+              'Review deleted successfully.'
+            );
+
+          } catch (err) {
+            alertText(
+              'adminReviewsFeedback',
+              err.message,
+              true
+            );
+          } finally {
+            button.disabled = false;
+          }
+        });
+      });
+
+  } catch (err) {
+    alertText(
+      'adminReviewsFeedback',
+      err.message,
+      true
+    );
+  }
+}
+
+$('refreshReviews')?.addEventListener('click', async () => {
+  await loadAdminReviews();
+});
+
+const refreshBeforeReviews = refreshAll;
+
+refreshAll = async function() {
+  await Promise.all([
+    refreshBeforeReviews(),
+    loadAdminReviews()
+  ]);
+};
