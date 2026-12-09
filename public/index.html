@@ -154,6 +154,55 @@
 <section class="how-section" id="how"><div class="how-intro"><div class="eyebrow">SMALL STEPS, BIG LOVE</div><h2>Love finds<br>a <em>way.</em></h2><p>Bringing a new friend home should feel good from the very first step. Here's how we make it simple.</p><a class="btn btn-light" href="#pets">Start your story <span>↗</span></a></div><div class="steps"><article class="step"><span class="step-no">01</span><div><h3>Meet your match</h3><p>Browse the pets, learn their personalities, and find the one that feels right.</p></div><span class="step-icon">⌕</span></article><article class="step"><span class="step-no">02</span><div><h3>Tell us about yourself</h3><p>Send a friendly adoption request so the team can learn about your home.</p></div><span class="step-icon">♡</span></article><article class="step"><span class="step-no">03</span><div><h3>Make it official</h3><p>Connect, ask questions, and prepare a safe, loving space for your new friend.</p></div><span class="step-icon">✳</span></article></div></section>
 <section class="mission" id="story"><div class="mission-photo"><img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1000&q=85" alt="Dog being cared for"></div><div class="mission-copy"><div class="eyebrow">MORE THAN A WEBSITE</div><h2>Because love<br>shouldn't have<br>to <em>wait.</em></h2><p>Paw Connect brings kind people and deserving animals closer together. We're here to make responsible adoption easier, one connection at a time.</p><div class="mission-signoff"><span class="signoff-paw">🐾</span><span><strong>Every paw matters.</strong><small>Every connection counts.</small></span></div></div></section>
 <section class="bottom-cta"><div><span class="cta-spark">✳</span><h2>Your best friend<br>is waiting to meet you.</h2><p>Ready to make someone's whole world?</p></div><a class="btn btn-dark" href="#pets">Find your forever friend <span>↗</span></a></section>
+  
+<section class="feature-section" id="reviews">
+  <div class="feature-heading">
+    <div class="eyebrow">COMMUNITY REVIEWS</div>
+
+    <h2>Every opinion <em>matters.</em></h2>
+
+    <p>Help us make PawConnect better for every paw.</p>
+
+    <h2 id="averageRating">No ratings yet</h2>
+
+    <p id="totalReviews">0 reviews</p>
+
+    <div id="reviewsList"></div>
+  </div>
+
+  <form id="reviewForm" class="feature-form">
+
+    <h3>Rate your experience</h3>
+
+    <div id="ratingStars" class="rating-stars">
+      <button type="button" data-rating="1">☆</button>
+      <button type="button" data-rating="2">☆</button>
+      <button type="button" data-rating="3">☆</button>
+      <button type="button" data-rating="4">☆</button>
+      <button type="button" data-rating="5">☆</button>
+    </div>
+
+    <input type="hidden" id="selectedRating" value="0">
+
+    <label>Your name
+      <input name="name" required maxlength="80"
+        placeholder="Enter your name">
+    </label>
+
+    <label>Your feedback (optional)
+      <textarea name="feedback" maxlength="500" rows="4"
+        placeholder="Share your experience with PawConnect..."></textarea>
+    </label>
+
+    <button class="btn btn-dark" type="submit">
+      Submit Review ↗
+    </button>
+
+    <div id="reviewFeedback" class="feedback" role="status"></div>
+
+  </form>
+</section>
+
 </main>
 <footer><a class="brand" href="#"><span class="brand-mark">🐾</span><span>Paw<span class="brand-light">Connect</span></span></a><p>Made with care for Indian community animals. © <span id="year"></span> Paw Connect</p><a href="/admin" class="back-top">Admin dashboard ↗</a><a href="#top" class="back-top">Back to top ↑</a></footer>
 <div class="modal-backdrop hidden" id="adoptModal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" aria-label="Close">×</button><div class="modal-pet" id="modalPet"></div><div class="modal-form-wrap"><div class="eyebrow">TAKE THE FIRST STEP</div><h2 id="modalTitle">Let's make a connection.</h2><p class="modal-sub">Tell us a little about yourself. Your new best friend could be closer than you think.</p><form id="adoptForm"><input type="hidden" id="petId"><label>Your full name<input required name="applicant_name" placeholder="e.g. Aanya Sharma" maxlength="100"></label><label>Email address<input required type="email" name="email" placeholder="you@example.com" maxlength="150"></label><label>Phone number<input required name="phone" type="tel" placeholder="Your contact number" maxlength="25"></label><label>Why would you like to adopt?<textarea required name="message" rows="3" placeholder="Tell us about the home you can offer..." maxlength="1000"></textarea></label><button class="btn btn-dark submit-btn" type="submit">Send adoption request <span>↗</span></button><p class="form-note">This is a student project demo. Use sample contact details for testing.</p><div id="formFeedback" class="feedback" role="status"></div></form></div></section></div>
