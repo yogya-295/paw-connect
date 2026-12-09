@@ -189,3 +189,121 @@ document.getElementById('donationForm')?.addEventListener('submit', async e => {
   }
 });
 loadDonationTransparency();
+
+// PawConnect Rating & Review System
+
+(() => {
+  const form = document.getElementById('reviewForm');
+  if (!form) return;
+
+  const stars = document.querySelectorAll('#ratingStars button');
+  const selected = document.getElementById('selectedRating');
+  const feedback = document.getElementById('reviewFeedback');
+
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      selected.value = star.dataset.rating;
+
+      stars.forEach(s => {
+        const active = Number(s.dataset.rating) <= Number(selected.value);
+        s.classList.toggle('active', active);
+        s.textContent = active ? '★' : '☆';
+        s.setAttribute('aria-pressed', String(active));
+      });
+    });
+  });
+
+  async function loadReviews() {
+    try {
+      const response = await fetch('/api/reviews');
+      if (!response.ok) throw new Error();
+
+      const data = await response.json();
+
+      document.getElementById('averageRating').textContent =
+        data.stats.total
+          ? Number(data.stats.average).toFixed(1) + ' / 5 ★'
+          : 'No ratings yet';
+
+      document.getElementById('totalReviews').textContent =
+        data.stats.total + ' reviews';
+
+      const list = document.getElementById('reviewsList');
+      list.replaceChildren();
+
+      data.reviews.forEach(review => {
+        const card = document.createElement('div');
+        card.className = 'review-card';
+
+        const name = document.createElement('strong');
+        name.textContent = review.name;
+
+        const rating = document.createElement('div');
+        rating.className = 'review-stars';
+        rating.textContent =
+          '★'.repeat(review.rating) +
+          '☆'.repeat(5 - review.rating);
+
+        const comment = document.createElement('p');
+        comment.textContent = review.feedback;
+
+        card.append(name, rating, comment);
+        list.appendChild(card);
+      });
+    } catch (error) {
+      document.getElementById('totalReviews').textContent =
+        'Unable to load reviews.';
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    if (Number(selected.value) < 1) {
+      feedback.textContent = 'Please select a star rating.';
+      return;
+    }
+
+    const button = form.querySelector('[type="submit"]');
+    button.disabled = true;
+
+    try {
+      const response = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: form.elements.name.value,
+          rating: Number(selected.value),
+          feedback: form.elements.feedback.value
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to submit review.');
+      }
+
+      feedback.textContent = 'Thank you for reviewing PawConnect!';
+      form.reset();
+      selected.value = '0';
+
+      stars.forEach(star => {
+        star.classList.remove('active');
+        star.textContent = '☆';
+        star.setAttribute('aria-pressed', 'false');
+      });
+
+      await loadReviews();
+
+    } catch (error) {
+      feedback.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  loadReviews();
+})();
