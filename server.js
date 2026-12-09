@@ -112,6 +112,16 @@ CREATE TABLE IF NOT EXISTS donation_uses (
 );
 `);
 
+db.exec(`
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+  feedback TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+`);
+
 // Demo listings are Indian community animals only; replace/add real cases with permission.
 if (db.prepare('SELECT COUNT(*) AS n FROM pets').get().n === 0) {
   const insert = db.prepare('INSERT INTO pets (name,type,age,location,description,image) VALUES (?,?,?,?,?,?)');
@@ -232,6 +242,53 @@ app.get('/api/shelters', (req,res) => {
  const city=clean(req.query.city,100); if(!city) return res.json([]);
  const rows=db.prepare("SELECT id,name,kind,phone,email,city,address,services FROM shelters WHERE status='Approved' AND lower(city)=lower(?) ORDER BY name").all(city.trim()); res.json(rows);
 });
+
+app.post('/api/reviews', (req, res) => {
+  const name = clean(req.body.name, 80);
+  const rating = Number(req.body.rating);
+  const feedback = clean(req.body.feedback, 500);
+
+  if (!name || !Number.isInteger(rating) ||
+      rating < 1 || rating > 5) {
+    return res.status(400).json({
+      error: 'Please enter your name and a valid rating.'
+    });
+  }
+
+  db.prepare(
+    'INSERT INTO reviews (name, rating, feedback) VALUES (?, ?, ?)'
+  ).run(name, rating, feedback);
+
+  res.status(201).json({
+    success: true,
+    message: 'Thank you for reviewing PawConnect!'
+  });
+});
+
+app.get('/api/reviews', (_req, res) => {
+  const reviews = db.prepare(
+    'SELECT * FROM reviews ORDER BY id DESC LIMIT 50'
+  ).all();
+
+  const stats = db.prepare(
+    'SELECT COUNT(*) AS total, AVG(rating) AS average FROM reviews'
+  ).get();
+
+  res.json({ reviews, stats });
+});
+
+app.delete('/api/admin/reviews/:id', adminOnly, (req, res) => {
+  const result = db.prepare(
+    'DELETE FROM reviews WHERE id = ?'
+  ).run(Number(req.params.id));
+
+  if (!result.changes) {
+    return res.status(404).json({ error: 'Review not found.' });
+  }
+
+  res.json({ success: true });
+});
+
 app.post('/api/shelters', (req,res) => {
  const name=clean(req.body.name,120),kind=clean(req.body.kind,30),contact_name=clean(req.body.contact_name,100),phone=clean(req.body.phone,25),email=clean(req.body.email,150).toLowerCase(),city=clean(req.body.city,100),address=clean(req.body.address,250),services=clean(req.body.services,600);
  if(!name||!['Animal shelter','NGO','Rescue volunteer','Veterinary clinic'].includes(kind)||!contact_name||phone.replace(/\D/g,'').length<7||!validEmail(email)||!city||!address||!services) return res.status(400).json({error:'Please complete all fields with valid contact details.'});
